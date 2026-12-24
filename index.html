@@ -128,15 +128,15 @@
             </div>
             <label class="upload-box" for="document">
               <span class="upload-symbol">↑</span><strong>Upload your document</strong>
-              <span>PDF recommended · Maximum 20MB in this prototype</span>
+              <span>PDF recommended · Maximum file size 20MB</span>
               <span class="file-name" id="fileName">Choose a file</span>
               <input id="document" name="document" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
             </label>
             <div class="form-section-title"><span>03</span><div><h3>Collection</h3><p>Your order will be collected in person.</p></div></div>
             <div class="pickup-box"><span class="pickup-icon">⌖</span><div><strong>Pickup at Bilik 323</strong><p>Operating hours: Akan diberitahu</p></div><span class="fixed-label">FIXED LOCATION</span></div>
             <label class="consent"><input type="checkbox" id="consent" required><span>I agree to be contacted via WhatsApp regarding my order.</span></label>
-            <button class="button button-primary submit-button" type="submit">Calculate quotation & continue <span>→</span></button>
-            <p class="form-disclaimer">This prototype does not submit or store your order. Do not upload confidential documents or real payment receipts yet.</p>
+            <button class="button button-primary submit-button" type="submit">Submit order & WhatsApp <span>→</span></button>
+            <p class="form-disclaimer">Your order and document will be securely submitted to our system. Please send the pre-filled WhatsApp message to confirm your order.</p>
           </form>
           <aside class="quote-panel">
             <div class="quote-top"><span>YOUR ESTIMATED QUOTATION</span><span class="quote-icon">▤</span></div>
@@ -175,11 +175,18 @@
   <div class="modal-backdrop" id="orderModal" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="closeModal" aria-label="Close">×</button>
-      <div class="modal-success">✓</div><div class="eyebrow">PHASE 1 PREVIEW</div>
-      <h2 id="modalTitle">Your quotation is ready.</h2>
-      <p class="modal-copy">This is a frontend demonstration. Your order has not been submitted, no payment has been taken and no WhatsApp notification has been sent.</p>
-      <div class="modal-order"><span>Preview order reference</span><strong id="previewOrderId">PZ-PREVIEW-001</strong><div><span>Estimated total</span><strong id="previewTotal">RM0.00</strong></div></div>
-      <div class="modal-next"><strong>What happens in the live system?</strong><p>Next phase: save your order, show the official DuitNow QR and send the order details to the admin WhatsApp bot.</p></div>
+      <div class="modal-success">✓</div>
+      <div class="eyebrow">ORDER SUBMITTED</div>
+      <h2 id="modalTitle">Your order has been received.</h2>
+      <p class="modal-copy">Your document has been uploaded and your order is now saved in our system. Please send the pre-filled WhatsApp message that just opened to confirm with our admin.</p>
+      <div class="modal-order">
+        <span>Order reference</span><strong id="previewOrderId">PZ-00000</strong>
+        <div><span>Estimated total</span><strong id="previewTotal">RM0.00</strong></div>
+      </div>
+      <div class="modal-next">
+        <strong>What happens next?</strong>
+        <p>Our admin will review your document, confirm the final amount (if applicable), and share payment details via WhatsApp before collecting at Bilik 323.</p>
+      </div>
       <button class="button button-primary modal-done" id="doneModal">Got it</button>
     </div>
   </div>
