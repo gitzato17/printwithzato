@@ -1,9 +1,9 @@
 // ==========================================
-// 1. TETAPAN SUPABASE & WHATSAPP (UBAH DI SINI)
+// 1. TETAPAN SUPABASE & WHATSAPP
 // ==========================================
 const SUPABASE_URL = "https://otqtrxcrscvjlwlysexe.supabase.co";
-const SUPABASE_KEY = "sb_publishable_s9FF-VQPjix_4s8OfYQlyw_tx7bDgZq"; // bermula dengan sb_publishable_...
-const ADMIN_WHATSAPP = "601164645323"; // tukar ke nombor WhatsApp kau (contoh: 60191234567)
+const SUPABASE_KEY = "sb_publishable_s9FF-VQPjix_4s8OfYQlyw_tx7bDgZq";
+const ADMIN_WHATSAPP = "601164645323";
 
 // ==========================================
 // 2. ELEMEN HTML
@@ -86,7 +86,7 @@ document.querySelectorAll("[data-service]").forEach(link => {
 });
 
 // ==========================================
-// 3. HANTAR ORDER KE SUPABASE & WHATSAPP
+// 3. UPLOAD FAIL, SIMPAN KE SUPABASE & WHATSAPP
 // ==========================================
 const modal = document.getElementById("orderModal");
 const form = document.getElementById("orderForm");
@@ -97,7 +97,6 @@ form.addEventListener("submit", async event => {
   const file = fileInput.files[0];
   if (!file) { alert("Please upload your document."); return; }
 
-  // Ambil nama & nombor telefon customer daripada borang secara automatik
   const nameInput = form.querySelector('input[type="text"], input[name*="name" i], input[id*="name" i]');
   const phoneInput = form.querySelector('input[type="tel"], input[name*="phone" i], input[id*="phone" i]');
   const customerName = nameInput ? nameInput.value.trim() : "Customer";
@@ -109,13 +108,37 @@ form.addEventListener("submit", async event => {
   const pageCount = Math.max(1, Number(pages.value) || 1);
   const copyCount = Math.max(1, Number(copies.value) || 1);
 
-  // Tunjukkan modal pengesahan
   document.getElementById("previewOrderId").textContent = ref;
   document.getElementById("previewTotal").textContent = displayTotal;
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
 
-  // Simpan order ke Supabase
+  // 1) Upload fail sebenar ke Supabase Storage (bucket: documents)
+  let filePublicUrl = "Gagal upload fail";
+  const safeFileName = `${ref}_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+  try {
+    const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/documents/${safeFileName}`, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": file.type || "application/octet-stream"
+      },
+      body: file
+    });
+
+    if (uploadRes.ok) {
+      filePublicUrl = `${SUPABASE_URL}/storage/v1/object/public/documents/${safeFileName}`;
+    } else {
+      const errText = await uploadRes.text();
+      console.error("Gagal upload fail:", errText);
+      alert("Ralat upload fail ke Storage: " + errText);
+    }
+  } catch (err) {
+    console.error("Ralat rangkaian upload fail:", err);
+  }
+
+  // 2) Simpan order ke table orders di Supabase
   try {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
       method: "POST",
@@ -128,7 +151,7 @@ form.addEventListener("submit", async event => {
       body: JSON.stringify({
         customer_name: customerName,
         phone: customerPhone,
-        print_type: `${printLabel} | Ref: ${ref} | File: ${file.name}`,
+        print_type: `${printLabel} | Ref: ${ref} | Link: ${filePublicUrl}`,
         pages: pageCount,
         copies: copyCount,
         total_price: currentTotalNumeric,
@@ -137,13 +160,16 @@ form.addEventListener("submit", async event => {
     });
 
     if (!response.ok) {
-      console.error("Gagal simpan ke Supabase:", await response.text());
+      const errText = await response.text();
+      console.error("Gagal simpan ke Supabase:", errText);
+      alert("Ralat simpan order ke Supabase: " + errText);
     }
   } catch (err) {
     console.error("Ralat rangkaian Supabase:", err);
+    alert("Ralat rangkaian Supabase: " + err.message);
   }
 
-  // Sediakan mesej resit WhatsApp & buka tab baru
+  // 3) Buka WhatsApp dengan resit & link fail
   const waMessage =
     `*ORDER BARU - PRINTWITHZATO*\n` +
     `--------------------------\n` +
@@ -151,11 +177,10 @@ form.addEventListener("submit", async event => {
     `*Nama:* ${customerName}\n` +
     `*Telefon:* ${customerPhone}\n` +
     `*Servis:* ${printLabel}\n` +
-    `*Fail:* ${file.name}\n` +
     `*Muka Surat:* ${pageCount} | *Salinan:* ${copyCount}\n` +
     `*Jumlah:* ${displayTotal}\n` +
-    `--------------------------\n` +
-    `_Sila lampirkan fail di atas jika perlu semakan._`;
+    `*Link Fail:* ${filePublicUrl}\n` +
+    `--------------------------`;
 
   const waUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMessage)}`;
   window.open(waUrl, "_blank");
