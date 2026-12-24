@@ -188,4 +188,239 @@
         <div class="stat-card">
           <span>Jumlah Sales</span>
           <strong id="salesTotal">RM0.00</strong>
-          <small id="salesOrder
+          <small id="salesOrderCount">0 order dikira</small>
+        </div>
+        <div class="stat-card">
+          <span>Sales Completed</span>
+          <strong id="salesCompleted">RM0.00</strong>
+          <small id="salesCompletedCount">0 order selesai</small>
+        </div>
+        <div class="stat-card">
+          <span>Belum Selesai (Pending/Printing/Ready)</span>
+          <strong id="salesUnfinished">RM0.00</strong>
+          <small id="salesUnfinishedCount">0 order aktif</small>
+        </div>
+        <div class="stat-card">
+          <span>Jumlah Helai / Salinan</span>
+          <strong id="salesPages">0</strong>
+          <small id="salesCopies">0 jumlah salinan</small>
+        </div>
+      </div>
+
+      <div class="sales-grid">
+        <div class="table-wrap">
+          <div class="card-title">Sales Mengikut Servis</div>
+          <table style="min-width:100%;">
+            <thead>
+              <tr><th>Servis</th><th>Order</th><th>Jumlah</th></tr>
+            </thead>
+            <tbody id="salesByService">
+              <tr><td colspan="3" class="empty">Tiada data.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <div class="card-title">Sales Mengikut Status</div>
+          <table style="min-width:100%;">
+            <thead>
+              <tr><th>Status</th><th>Order</th><th>Jumlah</th></tr>
+            </thead>
+            <tbody id="salesByStatus">
+              <tr><td colspan="3" class="empty">Tiada data.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://otqtrxcrscvjlwlysexe.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_s9FF-VQPjix_4s8OfYQlyw_tx7bDgZq";
+    const ADMIN_PASSWORD = "zato323";
+
+    let allOrders = [];
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+      if (tabId === "salesTab") renderSales();
+    }
+
+    function checkPass() {
+      const input = document.getElementById("adminPass").value;
+      if (input === ADMIN_PASSWORD) {
+        document.getElementById("loginOverlay").style.display = "none";
+        sessionStorage.setItem("pz_admin", "1");
+        loadOrders();
+      } else {
+        document.getElementById("passError").textContent = "Kata laluan salah.";
+      }
+    }
+
+    if (sessionStorage.getItem("pz_admin") === "1") {
+      document.getElementById("loginOverlay").style.display = "none";
+      loadOrders();
+    }
+
+    function money(val) {
+      return "RM" + (Number(val) || 0).toFixed(2);
+    }
+
+    function extractLink(text) {
+      if (!text) return null;
+      const match = text.match(/https?:\/\/\S+/);
+      return match ? match[0] : null;
+    }
+
+    function cleanPrintType(text) {
+      if (!text) return "-";
+      return text.replace(/\|\s*Link:\s*\S+/i, "").trim();
+    }
+
+    function detectServiceName(text) {
+      const t = String(text || "").toLowerCase();
+      if (t.includes("colour")) return "Colour Printing";
+      if (t.includes("photocopy")) return "Photocopy";
+      return "B&W Printing";
+    }
+
+    async function loadOrders() {
+      const tbody = document.getElementById("ordersBody");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=id.desc`, {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`
+          }
+        });
+
+        if (!res.ok) {
+          tbody.innerHTML = `<tr><td colspan="6" class="empty">Gagal memuatkan data (${res.status}). Pastikan policy SELECT sudah dijalankan di Supabase.</td></tr>`;
+          return;
+        }
+
+        allOrders = await res.json();
+        document.getElementById("statTotal").textContent = allOrders.length;
+        document.getElementById("statPending").textContent = allOrders.filter(o => o.status === "Pending").length;
+        document.getElementById("statPrinting").textContent = allOrders.filter(o => o.status === "Printing").length;
+        document.getElementById("statReady").textContent = allOrders.filter(o => o.status === "Ready").length;
+
+        renderSales();
+
+        if (!allOrders.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="empty">Belum ada order masuk.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = allOrders.map(order => {
+          const link = extractLink(order.print_type);
+          const desc = cleanPrintType(order.print_type);
+          const price = Number(order.total_price || 0) > 0
+            ? money(order.total_price)
+            : "To confirm";
+          const phoneDigits = String(order.phone || "").replace(/\D/g, "");
+          const waPhone = phoneDigits.startsWith("0") ? "6" + phoneDigits : phoneDigits;
+
+          return `
+            <tr>
+              <td><strong>${desc}</strong></td>
+              <td>
+                <div>${order.customer_name || "-"}</div>
+                <a class="link-btn" style="font-size:0.8rem;" href="https://wa.me/${waPhone}" target="_blank">${order.phone || "-"}</a>
+              </td>
+              <td>${order.pages || 1}p × ${order.copies || 1}c</td>
+              <td><strong>${price}</strong></td>
+              <td>
+                ${link
+                  ? `<a class="link-btn" href="${link}" target="_blank">Buka Fail ↗</a>`
+                  : `<span style="color:#9ca3af;">Tiada link</span>`}
+              </td>
+              <td>
+                <select class="status-select s-${order.status}" onchange="updateStatus(${order.id}, this)">
+                  ${["Pending", "Printing", "Ready", "Completed"].map(s =>
+                    `<option value="${s}" ${order.status === s ? "selected" : ""}>${s}</option>`
+                  ).join("")}
+                </select>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">Ralat rangkaian: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderSales() {
+      const mode = document.getElementById("salesFilter").value;
+      const filtered = mode === "completed"
+        ? allOrders.filter(o => o.status === "Completed")
+        : allOrders;
+
+      const totalSales = filtered.reduce((sum, o) => sum + (Number(o.total_price) || 0), 0);
+      const completedOrders = allOrders.filter(o => o.status === "Completed");
+      const completedSales = completedOrders.reduce((sum, o) => sum + (Number(o.total_price) || 0), 0);
+      const unfinishedOrders = allOrders.filter(o => o.status !== "Completed");
+      const unfinishedSales = unfinishedOrders.reduce((sum, o) => sum + (Number(o.total_price) || 0), 0);
+
+      const totalPages = filtered.reduce((sum, o) => sum + ((Number(o.pages) || 0) * (Number(o.copies) || 1)), 0);
+      const totalCopies = filtered.reduce((sum, o) => sum + (Number(o.copies) || 1), 0);
+
+      document.getElementById("salesTotal").textContent = money(totalSales);
+      document.getElementById("salesOrderCount").textContent = `${filtered.length} order dikira`;
+      document.getElementById("salesCompleted").textContent = money(completedSales);
+      document.getElementById("salesCompletedCount").textContent = `${completedOrders.length} order selesai`;
+      document.getElementById("salesUnfinished").textContent = money(unfinishedSales);
+      document.getElementById("salesUnfinishedCount").textContent = `${unfinishedOrders.length} order aktif`;
+      document.getElementById("salesPages").textContent = `${totalPages} m/s`;
+      document.getElementById("salesCopies").textContent = `${totalCopies} jumlah salinan`;
+
+      // Pecahan mengikut servis
+      const byService = { "B&W Printing": { count: 0, sum: 0 }, "Colour Printing": { count: 0, sum: 0 }, "Photocopy": { count: 0, sum: 0 } };
+      filtered.forEach(o => {
+        const s = detectServiceName(o.print_type);
+        byService[s].count++;
+        byService[s].sum += Number(o.total_price) || 0;
+      });
+      document.getElementById("salesByService").innerHTML = Object.entries(byService)
+        .map(([name, d]) => `<tr><td>${name}</td><td>${d.count}</td><td><strong>${money(d.sum)}</strong></td></tr>`)
+        .join("");
+
+      // Pecahan mengikut status
+      const statuses = ["Pending", "Printing", "Ready", "Completed"];
+      document.getElementById("salesByStatus").innerHTML = statuses.map(st => {
+        const list = allOrders.filter(o => o.status === st);
+        const sum = list.reduce((acc, o) => acc + (Number(o.total_price) || 0), 0);
+        return `<tr><td><span class="status-select s-${st}" style="display:inline-block;">${st}</span></td><td>${list.length}</td><td><strong>${money(sum)}</strong></td></tr>`;
+      }).join("");
+    }
+
+    async function updateStatus(orderId, selectEl) {
+      const newStatus = selectEl.value;
+      selectEl.className = `status-select s-${newStatus}`;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${orderId}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (!res.ok) {
+          alert("Gagal kemas kini status di Supabase.");
+        } else {
+          loadOrders();
+        }
+      } catch (err) {
+        alert("Ralat rangkaian semasa kemas kini status.");
+      }
+    }
+  </script>
+</body>
+</html>
