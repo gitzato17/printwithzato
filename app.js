@@ -70,7 +70,7 @@ fileInput.addEventListener("change", () => {
   if (!file) { fileName.textContent = "Choose a file"; return; }
   const max = 20 * 1024 * 1024;
   if (file.size > max) {
-    alert("This prototype accepts files up to 20MB.");
+    alert("Maximum file size is 20MB.");
     fileInput.value = "";
     fileName.textContent = "Choose a file";
     return;
@@ -130,9 +130,7 @@ form.addEventListener("submit", async event => {
     if (uploadRes.ok) {
       filePublicUrl = `${SUPABASE_URL}/storage/v1/object/public/documents/${safeFileName}`;
     } else {
-      const errText = await uploadRes.text();
-      console.error("Gagal upload fail:", errText);
-      alert("Ralat upload fail ke Storage: " + errText);
+      console.error("Gagal upload fail:", await uploadRes.text());
     }
   } catch (err) {
     console.error("Ralat rangkaian upload fail:", err);
@@ -160,13 +158,10 @@ form.addEventListener("submit", async event => {
     });
 
     if (!response.ok) {
-      const errText = await response.text();
-      console.error("Gagal simpan ke Supabase:", errText);
-      alert("Ralat simpan order ke Supabase: " + errText);
+      console.error("Gagal simpan ke Supabase:", await response.text());
     }
   } catch (err) {
     console.error("Ralat rangkaian Supabase:", err);
-    alert("Ralat rangkaian Supabase: " + err.message);
   }
 
   // 3) Buka WhatsApp dengan resit & link fail
