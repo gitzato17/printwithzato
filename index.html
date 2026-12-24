@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PrintWithZato university printing service. Upload your documents, choose your printing options and collect at Bilik 323.">
+  <title>PrintWithZato | University Printing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="brand" href="#home" aria-label="PrintWithZato home">
+        <span class="brand-mark">PZ</span>
+        <span>PrintWith<span class="brand-accent">Zato</span><small>PRINTING MADE SIMPLE</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#services">Services & Pricing</a>
+        <a href="#how">How it works</a>
+        <a class="nav-cta" href="#order">Place an Order <span>↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="status-dot"></span> UNIVERSITY PRINTING SERVICE</div>
+          <h1>Your documents.<br><span>Printed with ease.</span></h1>
+          <p class="hero-text">Fast, simple and convenient printing for your assignments, notes and university documents.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#order">Start your order <span>→</span></a>
+            <a class="button button-light" href="#services">View pricing</a>
+          </div>
+          <div class="hero-note"><span class="check-icon">✓</span> Easy document upload <span class="note-divider">·</span> Convenient pickup</div>
+        </div>
+        <div class="hero-visual">
+          <div class="visual-glow"></div>
+          <div class="paper-card paper-back"></div>
+          <div class="paper-card paper-front">
+            <div class="paper-top"><span class="mini-logo">PZ</span><span class="paper-tag">PRINT JOB</span></div>
+            <div class="paper-lines"><i></i><i></i><i></i><i></i></div>
+            <div class="paper-chart"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="paper-footer"><span>DOCUMENT READY</span><b>✓</b></div>
+          </div>
+          <div class="floating-chip chip-top"><span>▤</span> Quality printing</div>
+          <div class="floating-chip chip-bottom"><span>⌂</span> Pickup at Bilik 323</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div class="container trust-inner">
+        <div><strong>01</strong><span>Choose your service</span></div>
+        <div><strong>02</strong><span>Upload your document</span></div>
+        <div><strong>03</strong><span>Make your payment</span></div>
+        <div><strong>04</strong><span>Collect your prints</span></div>
+      </div>
+    </section>
+
+    <section class="section services-section" id="services">
+      <div class="container">
+        <div class="section-heading">
+          <div><div class="eyebrow">WHAT WE OFFER</div><h2>Printing services<br><span>for your daily needs.</span></h2></div>
+          <p>Clear pricing, straightforward ordering and convenient collection at Bilik 323.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <div class="service-icon">B/W</div><div class="service-type">MOST POPULAR</div>
+            <h3>Black & White</h3><p>Ideal for lecture notes, assignments and text documents.</p>
+            <div class="price-row"><div><strong>RM0.20</strong><small>Single-sided / page</small></div><div><strong>RM0.35</strong><small>Double-sided / sheet</small></div></div>
+            <a href="#order" class="text-link" data-service="bw">Order B&W printing →</a>
+          </article>
+          <article class="service-card featured-card">
+            <div class="service-icon colour-icon">CO</div><div class="service-type">COLOUR OUTPUT</div>
+            <h3>Colour Printing</h3><p>For presentations, diagrams, graphics and colourful materials.</p>
+            <div class="price-row"><div><strong>RM0.50</strong><small>Single-sided / page</small></div><div><strong>RM0.90</strong><small>Double-sided / sheet</small></div></div>
+            <a href="#order" class="text-link" data-service="colour">Order colour printing →</a>
+          </article>
+          <article class="service-card">
+            <div class="service-icon copy-icon">CP</div><div class="service-type">DOCUMENT COPY</div>
+            <h3>Photocopy</h3><p>Upload a document and specify the number of copies required.</p>
+            <div class="price-row"><div><strong>Confirm</strong><small>Price before payment</small></div><div><strong>PDF</strong><small>Upload document</small></div></div>
+            <a href="#order" class="text-link" data-service="photocopy">Order photocopy →</a>
+          </article>
+        </div>
+        <p class="pricing-note">Prices shown are the current standard rates. Photocopy pricing will be confirmed before payment.</p>
+      </div>
+    </section>
+
+    <section class="section order-section" id="order">
+      <div class="container">
+        <div class="section-heading order-heading">
+          <div><div class="eyebrow">PLACE AN ORDER</div><h2>Let's get your<br><span>documents printed.</span></h2></div>
+          <p>Complete the form below. Your quotation will be calculated based on the selected service and printing options.</p>
+        </div>
+        <div class="order-layout">
+          <form class="order-form" id="orderForm">
+            <div class="form-section-title"><span>01</span><div><h3>Customer details</h3><p>How can we reach you?</p></div></div>
+            <div class="form-grid">
+              <label>Full name<input id="customerName" name="customerName" type="text" placeholder="Enter your name" required></label>
+              <label>WhatsApp number<input id="customerPhone" name="customerPhone" type="tel" placeholder="e.g. 0123456789" required pattern="[0-9+ -]{9,16}"></label>
+            </div>
+            <div class="form-section-title"><span>02</span><div><h3>Printing details</h3><p>Choose the service and specifications.</p></div></div>
+            <div class="form-grid">
+              <label>Service
+                <select id="service" name="service" required>
+                  <option value="bw">Black & White Printing</option>
+                  <option value="colour">Colour Printing</option>
+                  <option value="photocopy">Photocopy (uploaded document)</option>
+                </select>
+              </label>
+              <label>Paper size
+                <select id="paperSize" name="paperSize"><option>A4</option><option>A3 (confirm availability)</option></select>
+              </label>
+              <label id="sidesWrap">Printing sides
+                <select id="sides" name="sides"><option value="single">Single-sided</option><option value="double">Double-sided</option></select>
+              </label>
+              <label>Number of pages<input id="pages" name="pages" type="number" min="1" max="1000" value="1" required></label>
+              <label>Number of copies<input id="copies" name="copies" type="number" min="1" max="100" value="1" required></label>
+              <label>Additional instructions<input id="instructions" name="instructions" type="text" placeholder="Optional instructions"></label>
+            </div>
+            <label class="upload-box" for="document">
+              <span class="upload-symbol">↑</span><strong>Upload your document</strong>
+              <span>PDF recommended · Maximum 20MB in this prototype</span>
+              <span class="file-name" id="fileName">Choose a file</span>
+              <input id="document" name="document" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+            </label>
+            <div class="form-section-title"><span>03</span><div><h3>Collection</h3><p>Your order will be collected in person.</p></div></div>
+            <div class="pickup-box"><span class="pickup-icon">⌖</span><div><strong>Pickup at Bilik 323</strong><p>Operating hours: Akan diberitahu</p></div><span class="fixed-label">FIXED LOCATION</span></div>
+            <label class="consent"><input type="checkbox" id="consent" required><span>I agree to be contacted via WhatsApp regarding my order.</span></label>
+            <button class="button button-primary submit-button" type="submit">Calculate quotation & continue <span>→</span></button>
+            <p class="form-disclaimer">This prototype does not submit or store your order. Do not upload confidential documents or real payment receipts yet.</p>
+          </form>
+          <aside class="quote-panel">
+            <div class="quote-top"><span>YOUR ESTIMATED QUOTATION</span><span class="quote-icon">▤</span></div>
+            <div class="quote-total" id="quoteTotal">RM0.20</div>
+            <p class="quote-caption" id="quoteCaption">1 page · 1 copy · Single-sided</p>
+            <div class="quote-line"></div>
+            <div class="quote-detail"><span>Service</span><strong id="quoteService">B&W Printing</strong></div>
+            <div class="quote-detail"><span>Rate</span><strong id="quoteRate">RM0.20 / page</strong></div>
+            <div class="quote-detail"><span>Copies</span><strong id="quoteCopies">1</strong></div>
+            <div class="quote-line"></div>
+            <div class="quote-detail quote-final"><span>Estimated total</span><strong id="quoteFinal">RM0.20</strong></div>
+            <div class="quote-alert" id="quoteAlert">Final amount is subject to document and order verification.</div>
+            <div class="quote-help"><span>ⓘ</span> Double-sided printing is charged per sheet. Photocopy orders require price confirmation before payment.</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section how-section" id="how">
+      <div class="container">
+        <div class="section-heading"><div><div class="eyebrow">SIMPLE PROCESS</div><h2>How it <span>works.</span></h2></div><p>Four straightforward steps from document upload to collection.</p></div>
+        <div class="steps-grid">
+          <div class="step"><span>01</span><div class="step-icon">▤</div><h3>Choose service</h3><p>Select B&W, colour printing or photocopy.</p></div>
+          <div class="step"><span>02</span><div class="step-icon">↑</div><h3>Upload document</h3><p>Attach your file and enter the print details.</p></div>
+          <div class="step"><span>03</span><div class="step-icon">▦</div><h3>Review & pay</h3><p>Review your quotation and follow payment instructions.</p></div>
+          <div class="step"><span>04</span><div class="step-icon">✓</div><h3>Collect your order</h3><p>Wait for confirmation before collecting at Bilik 323.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section"><div class="container cta-inner"><div><div class="eyebrow light-eyebrow">READY WHEN YOU ARE</div><h2>Make printing<br>one less thing to worry about.</h2></div><a href="#order" class="button button-white">Place an order <span>→</span></a></div></section>
+  </main>
+
+  <footer class="footer"><div class="container footer-inner"><a class="brand footer-brand" href="#home"><span class="brand-mark">PZ</span><span>PrintWith<span class="brand-accent">Zato</span><small>PRINTING MADE SIMPLE</small></span></a><div class="footer-location"><strong>Pickup location</strong><span>Bilik 323 · Operating hours to be announced</span></div><span class="copyright">© 2026 PrintWithZato. All rights reserved.</span></div></footer>
+
+  <div class="modal-backdrop" id="orderModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+      <div class="modal-success">✓</div><div class="eyebrow">PHASE 1 PREVIEW</div>
+      <h2 id="modalTitle">Your quotation is ready.</h2>
+      <p class="modal-copy">This is a frontend demonstration. Your order has not been submitted, no payment has been taken and no WhatsApp notification has been sent.</p>
+      <div class="modal-order"><span>Preview order reference</span><strong id="previewOrderId">PZ-PREVIEW-001</strong><div><span>Estimated total</span><strong id="previewTotal">RM0.00</strong></div></div>
+      <div class="modal-next"><strong>What happens in the live system?</strong><p>Next phase: save your order, show the official DuitNow QR and send the order details to the admin WhatsApp bot.</p></div>
+      <button class="button button-primary modal-done" id="doneModal">Got it</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
